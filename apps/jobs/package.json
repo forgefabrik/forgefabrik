@@ -1,0 +1,48 @@
+{
+  "name": "@bkg/jobs",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc && tsc-alias",
+    "start": "node dist/index.js",
+    "lint": "eslint src --ext .ts",
+    "lint:fix": "eslint src --ext .ts --fix",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest",
+    "test:unit": "vitest run",
+    "test:integration": "vitest run --config vitest.config.integration.ts"
+  },
+  "dependencies": {
+    "@bkg/database": "workspace:*",
+    "@bkg/contracts": "workspace:*",
+    "@bkg/validation": "workspace:*",
+    "@bkg/ai": "workspace:*",
+    "@bkg/agents": "workspace:*",
+    "@bkg/live-events": "workspace:*",
+    "@bkg/voice": "workspace:*",
+    "@bkg/game-docs": "workspace:*",
+    "@bkg/game-engine": "workspace:*",
+    "@bkg/pixel-engine": "workspace:*",
+    "@bkg/animation-engine": "workspace:*",
+    "@bkg/level-engine": "workspace:*",
+    "@bkg/audio-engine": "workspace:*",
+    "@bkg/observability": "workspace:*",
+    "@bkg/config": "workspace:*",
+    "@bkg/testing": "workspace:*",
+    "@bkg/sandbox": "workspace:*",
+    "bullmq": "^5.22.0",
+    "ioredis": "^5.4.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.5.0",
+    "eslint": "^9.10.0",
+    "prettier": "^3.3.3",
+    "tsx": "^4.19.0",
+    "tsc-alias": "^1.8.0",
+    "vitest": "^2.0.0",
+    "@vitest/coverage-v8": "^2.0.0"
+  }
+}

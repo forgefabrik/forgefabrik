@@ -1,0 +1,294 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?
+  role          String    @default("user")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts Account[]
+  sessions Session[]
+  projects ProjectMember[]
+  auditEvents AuditEvent[]
+
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  ownerId     String
+  status      String   @default("active")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  members ProjectMember[]
+  gameDocs GameDoc[]
+  pipelineRuns PipelineRun[]
+  builds Build[]
+
+  @@map("projects")
+}
+
+model ProjectMember {
+  id        String   @id @default(cuid())
+  projectId String
+  userId    String
+  role      String   @default("member")
+  joinedAt  DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@map("project_members")
+}
+
+model AuditEvent {
+  id        String   @id @default(cuid())
+  userId    String?
+  projectId String?
+  action    String
+  resource  String?
+  resourceId String?
+  metadata  Json?
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  user    User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  project Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([projectId])
+  @@index([action])
+  @@map("audit_events")
+}
+
+model GameDoc {
+  id           String   @id @default(cuid())
+  projectId    String
+  title        String
+  status       String   @default("draft")
+  lockedAt     DateTime?
+  lockedBy     String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sections GameDocSection[]
+  versions GameDocVersion[]
+
+  @@index([projectId])
+  @@map("game_docs")
+}
+
+model GameDocSection {
+  id          String   @id @default(cuid())
+  gameDocId   String
+  slug        String
+  title       String
+  content     Json
+  status      String   @default("draft")
+  version     Int      @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  gameDoc GameDoc @relation(fields: [gameDocId], references: [id], onDelete: Cascade)
+
+  @@unique([gameDocId, slug])
+  @@map("game_doc_sections")
+}
+
+model GameDocVersion {
+  id         String   @id @default(cuid())
+  gameDocId  String
+  version    Int
+  snapshot   Json
+  createdBy  String?
+  createdAt  DateTime @default(now())
+
+  gameDoc GameDoc @relation(fields: [gameDocId], references: [id], onDelete: Cascade)
+
+  @@unique([gameDocId, version])
+  @@map("game_doc_versions")
+}
+
+model GameDocValidationRun {
+  id         String   @id @default(cuid())
+  gameDocId  String
+  gameDocIdSectionId String?
+  status     String
+  findings  Json?
+  passedAt   DateTime?
+  createdAt  DateTime @default(now())
+
+  @@map("game_doc_validation_runs")
+}
+
+model PipelineRun {
+  id         String   @id @default(cuid())
+  projectId  String
+  status     String   @default("pending")
+  phase      String   @default("idea-intake")
+  startedAt  DateTime?
+  completedAt DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  phases PipelinePhaseRun[]
+  tasks ProductionTask[]
+
+  @@index([projectId])
+  @@map("pipeline_runs")
+}
+
+model PipelinePhaseRun {
+  id          String   @id @default(cuid())
+  pipelineRunId String
+  phase       String
+  status      String   @default("pending")
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  pipelineRun PipelineRun @relation(fields: [pipelineRunId], references: [id], onDelete: Cascade)
+
+  @@index([pipelineRunId])
+  @@map("pipeline_phase_runs")
+}
+
+model ProductionTask {
+  id              String   @id @default(cuid())
+  pipelineRunId   String
+  title           String
+  description     String
+  status          String   @default("pending")
+  assignee        String?
+  dependsOn       Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  completedAt     DateTime?
+
+  pipelineRun PipelineRun @relation(fields: [pipelineRunId], references: [id], onDelete: Cascade)
+
+  @@index([pipelineRunId])
+  @@map("production_tasks")
+}
+
+model Build {
+  id          String   @id @default(cuid())
+  projectId   String
+  status      String   @default("pending")
+  manifest    Json?
+  buildFiles  Json?
+  outputPath  String?
+  checksum    String?
+  createdAt   DateTime @default(now())
+  completedAt DateTime?
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@map("builds")
+}
+
+model QualityGate {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  rules       Json
+  status      String   @default("pending")
+  lastRunAt   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("quality_gates")
+}
+
+model QualityGateRun {
+  id           String   @id @default(cuid())
+  qualityGateId String
+  status       String
+  findings     Json?
+  passedAt     DateTime?
+  createdAt    DateTime @default(now())
+
+  @@map("quality_gate_runs")
+}
+
+model Export {
+  id          String   @id @default(cuid())
+  projectId   String
+  status      String   @default("pending")
+  format      String
+  files       Json?
+  manifest    Json?
+  checksum    String?
+  createdAt   DateTime @default(now())
+  completedAt DateTime?
+
+  @@index([projectId])
+  @@map("exports")
+}
+
+model Asset {
+  id           String   @id @default(cuid())
+  projectId    String
+  type         String
+  status       String   @default("pending")
+  storageKey   String
+  contentType  String?
+  sizeBytes    Int?
+  checksum     String?
+  metadata     Json?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([projectId])
+  @@map("assets")
+}

@@ -1,0 +1,25 @@
+# == App ==
+NODE_ENV=development
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+NEXT_PUBLIC_WS_URL=ws://localhost:3000
+
+# == Database ==
+DATABASE_URL=postgresql://bkg:bkg@localhost:5432/bkg?schema=public
+REDIS_URL=redis://localhost:6379
+
+# == Object Storage (S3-kompatibel) ==
+STORAGE_ENDPOINT=http://localhost:9000
+STORAGE_ACCESS_KEY=bkg
+STORAGE_SECRET_KEY=bkgsecret
+STORAGE_BUCKET=bkg-assets
+STORAGE_REGION=us-east-1
+
+# == Auth ==
+AUTH_SECRET=change-me-to-a-real-secret-in-production
+AUTH_URL=http://localhost:3000
+
+# == OpenRouter (optional) ==
+OPENROUTER_API_KEY=
+
+# == Kilo Runtime ==
+KILO_RUNTIME_PATH=

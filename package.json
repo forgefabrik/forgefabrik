@@ -1,0 +1,53 @@
+{
+  "name": "bkg",
+  "version": "0.0.1",
+  "description": "BKG - KI-gestütztes Game-Development-Studio",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "turbo run build",
+    "build:web": "turbo run build --filter=web",
+    "build:jobs": "turbo run build --filter=jobs",
+    "dev": "turbo run dev",
+    "dev:web": "turbo run dev --filter=web",
+    "dev:jobs": "turbo run dev --filter=jobs",
+    "lint": "turbo run lint",
+    "lint:fix": "turbo run lint -- --fix",
+    "format": "prettier --write \"**/*.{ts,tsx,md,json,yml,yaml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,md,json,yml,yaml}\"",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:unit": "turbo run test:unit",
+    "test:integration": "turbo run test:integration",
+    "test:e2e": "turbo run test:e2e",
+    "test:accessibility": "turbo run test:accessibility",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "db:push": "prisma db push",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "scan:secrets": "turbo run scan:secrets",
+    "scan:dependencies": "turbo run scan:dependencies",
+    "validate:database": "prisma validate",
+    "validate:structure": "turbo run validate:structure",
+    "validate:game-docs": "turbo run validate:game-docs",
+    "validate:discussion": "turbo run validate:discussion",
+    "validate:consensus": "turbo run validate:consensus"
+  },
+  "devDependencies": {
+    "prettier": "^3.3.3",
+    "turbo": "^2.3.0",
+    "typescript": "^5.5.0",
+    "eslint": "^9.10.0",
+    "@types/node": "^22.0.0"
+  },
+  "engines": {
+    "node": ">=20.12.0",
+    "pnpm": ">=9.0.0"
+  },
+  "packageManager": "pnpm@9.12.0"
+}
